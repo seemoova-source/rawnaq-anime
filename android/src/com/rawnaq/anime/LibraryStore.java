@@ -68,6 +68,55 @@ public class LibraryStore {
     public synchronized JSONObject data() { return data; }
     public synchronized String json() { return data.toString(); }
 
+    public synchronized JSONArray favorites() {
+        JSONArray a = data.optJSONArray("favorites");
+        if (a == null) { a = new JSONArray(); try { data.put("favorites", a); } catch (Exception ignored) { } }
+        return a;
+    }
+
+    public synchronized String setFavorites(String j) {
+        try { data.put("favorites", new JSONArray(j)); save(); } catch (Exception ignored) { }
+        return json();
+    }
+
+    /** يضيف/يشيل صفحة من المفضلة ويرجّع true لو بقت في المفضلة. */
+    public synchronized boolean toggleFavoriteLink(String title, String url) {
+        if (url == null || url.length() == 0) return false;
+        JSONArray arr = favorites();
+        String id = "fav" + Scanner.hash(url);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject f = arr.optJSONObject(i);
+            if (f != null && id.equals(f.optString("id"))) {
+                JSONArray out = new JSONArray();
+                for (int k = 0; k < arr.length(); k++) if (k != i) out.put(arr.optJSONObject(k));
+                try { data.put("favorites", out); save(); } catch (Exception ignored) { }
+                return false;
+            }
+        }
+        try {
+            JSONObject f = new JSONObject();
+            f.put("id", id);
+            f.put("kind", "link");
+            f.put("ref", url);
+            f.put("title", title == null ? "" : title);
+            f.put("note", "");
+            f.put("addedAt", System.currentTimeMillis());
+            arr.put(f);
+            save();
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    public synchronized boolean isFavoriteLink(String url) {
+        String id = "fav" + Scanner.hash(url);
+        JSONArray arr = favorites();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject f = arr.optJSONObject(i);
+            if (f != null && id.equals(f.optString("id"))) return true;
+        }
+        return false;
+    }
+
     public synchronized String setSources(String j) {
         try { data.put("sources", new org.json.JSONArray(j)); save(); } catch (Exception ignored) { }
         return json();

@@ -42,7 +42,7 @@ public class BrowserActivity extends Activity {
     private WebView web;
     private EditText addr;
     private ProgressBar prog;
-    private TextView bBack, bFwd, bReload, bMedia;
+    private TextView bBack, bFwd, bReload, bMedia, bFav;
 
     private final Set<String> mediaUrls = Collections.synchronizedSet(new LinkedHashSet<String>());
     private final Set<String> subUrls = Collections.synchronizedSet(new LinkedHashSet<String>());
@@ -61,6 +61,7 @@ public class BrowserActivity extends Activity {
         bFwd = (TextView) findViewById(R.id.bFwd);
         bReload = (TextView) findViewById(R.id.bReload);
         bMedia = (TextView) findViewById(R.id.bMedia);
+        bFav = (TextView) findViewById(R.id.bFav);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -99,6 +100,7 @@ public class BrowserActivity extends Activity {
                 prog.setVisibility(View.GONE);
                 nav();
                 scanDom();
+                syncFavStar();
             }
         });
 
@@ -145,6 +147,10 @@ public class BrowserActivity extends Activity {
         bFwd = (TextView) findViewById(R.id.bFwd);
         bReload = (TextView) findViewById(R.id.bReload);
         bMedia = (TextView) findViewById(R.id.bMedia);
+        bFav = (TextView) findViewById(R.id.bFav);
+        if (bFav != null) bFav.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { toggleFav(); }
+        });
         addr.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
@@ -170,6 +176,25 @@ public class BrowserActivity extends Activity {
             public void onClick(View v) { web.loadUrl(HOME); }
         });
         nav();
+    }
+
+    private void toggleFav() {
+        if (web == null) return;
+        String url = web.getUrl();
+        String title = web.getTitle();
+        if (url == null || url.length() == 0 || url.startsWith("file:///android_asset")) {
+            Toast.makeText(this, "افتح صفحة الأول", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean on = LibraryStore.get(this).toggleFavoriteLink(title, url);
+        if (bFav != null) bFav.setText(on ? "★" : "☆");
+        Toast.makeText(this, on ? "اتضافت للمفضلة" : "اتشالت من المفضلة", Toast.LENGTH_SHORT).show();
+    }
+
+    private void syncFavStar() {
+        if (bFav == null || web == null) return;
+        String url = web.getUrl();
+        bFav.setText(url != null && LibraryStore.get(this).isFavoriteLink(url) ? "★" : "☆");
     }
 
     private void nav() {

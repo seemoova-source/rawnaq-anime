@@ -56,6 +56,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) pushLibrary();
+    }
+
+    @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
@@ -209,6 +215,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String setSources(String j) { return LibraryStore.get(MainActivity.this).setSources(j); }
+
+        @JavascriptInterface
+        public String setFavorites(String j) { return LibraryStore.get(MainActivity.this).setFavorites(j); }
 
         @JavascriptInterface
         public void saveSettings(String j) { LibraryStore.get(MainActivity.this).saveSettings(j); }

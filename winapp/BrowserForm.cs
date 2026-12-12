@@ -84,9 +84,11 @@ namespace RawnaqAnime
             bar.Controls.Add(goWrap, 2, 0);
 
             var foot = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 48, ColumnCount = 3, BackColor = Color.FromArgb(16, 18, 25) };
-            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
             foot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             foot.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
+            foot.ColumnCount = 4;
 
             _ext = new Button
             {
@@ -123,9 +125,23 @@ namespace RawnaqAnime
             _play.FlatAppearance.BorderSize = 0;
             _play.Click += delegate { PlaySelected(); };
 
+            _fav = new Button
+            {
+                Text = "☆ مفضلة",
+                Dock = DockStyle.Fill,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(22, 26, 36),
+                ForeColor = Color.FromArgb(246, 227, 168),
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                Margin = new Padding(2, 8, 2, 8)
+            };
+            _fav.FlatAppearance.BorderSize = 0;
+            _fav.Click += delegate { ToggleFav(); };
+
             foot.Controls.Add(_ext, 0, 0);
-            foot.Controls.Add(_status, 1, 0);
-            foot.Controls.Add(_play, 2, 0);
+            foot.Controls.Add(_fav, 1, 0);
+            foot.Controls.Add(_status, 2, 0);
+            foot.Controls.Add(_play, 3, 0);
 
             var mediaHost = new Panel { Dock = DockStyle.Bottom, Height = 0, BackColor = Color.FromArgb(16, 18, 25), Padding = new Padding(10, 2, 10, 2) };
             _media = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, Visible = false };
@@ -157,6 +173,7 @@ namespace RawnaqAnime
                         _status.Text = "بيدوّر على فيديو في الصفحة...";
                         _back.ForeColor = core.CanGoBack ? Color.FromArgb(246, 227, 168) : Color.FromArgb(90, 96, 112);
                         _fwd.ForeColor = core.CanGoForward ? Color.FromArgb(246, 227, 168) : Color.FromArgb(90, 96, 112);
+                        SyncFav();
                     };
                     core.DocumentTitleChanged += delegate { try { Text = core.DocumentTitle; } catch { } };
                     _ready = true;
@@ -170,6 +187,31 @@ namespace RawnaqAnime
         }
 
         Panel _mediaHost;
+        Button _fav;
+
+        void ToggleFav()
+        {
+            try
+            {
+                string url = _web.CoreWebView2.Source;
+                string title = _web.CoreWebView2.DocumentTitle;
+                if (string.IsNullOrEmpty(url)) return;
+                bool on = Store.ToggleFavoriteLink(title, url);
+                _fav.Text = on ? "★ في المفضلة" : "☆ مفضلة";
+                _main.PushLibrary();
+            }
+            catch { }
+        }
+
+        void SyncFav()
+        {
+            try
+            {
+                if (_fav == null) return;
+                _fav.Text = Store.IsFavoriteLink(_web.CoreWebView2.Source) ? "★ في المفضلة" : "☆ مفضلة";
+            }
+            catch { }
+        }
 
         static Button MkButton(string text, Control parent, int x)
         {

@@ -102,6 +102,44 @@ namespace RawnaqAnime
             try { Data["settings"] = JObject.Parse(json); Save(); } catch { }
         }
 
+        public static void SetFavorites(string json)
+        {
+            try { Data["favorites"] = JArray.Parse(json); Save(); } catch { }
+        }
+
+        public static bool IsFavoriteLink(string url)
+        {
+            var arr = Data["favorites"] as JArray;
+            if (arr == null || string.IsNullOrEmpty(url)) return false;
+            string id = "fav" + Hash(url);
+            foreach (var f in arr.OfType<JObject>())
+                if (f.Value<string>("id") == id) return true;
+            return false;
+        }
+
+        public static bool ToggleFavoriteLink(string title, string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            var arr = Data["favorites"] as JArray;
+            if (arr == null) { arr = new JArray(); Data["favorites"] = arr; }
+            string id = "fav" + Hash(url);
+            for (int i = 0; i < arr.Count; i++)
+            {
+                var f = arr[i] as JObject;
+                if (f != null && f.Value<string>("id") == id) { arr.RemoveAt(i); Save(); return false; }
+            }
+            var nf = new JObject();
+            nf["id"] = id;
+            nf["kind"] = "link";
+            nf["ref"] = url;
+            nf["title"] = title ?? "";
+            nf["note"] = "";
+            nf["addedAt"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            arr.Add(nf);
+            Save();
+            return true;
+        }
+
         public static void SaveSources(string json)
         {
             try { Data["sources"] = JArray.Parse(json); Save(); } catch { }

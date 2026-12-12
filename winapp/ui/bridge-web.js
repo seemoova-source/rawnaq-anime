@@ -29,6 +29,7 @@
     removeSeries: function (id) { return sync('/api/removeseries?id=' + enc(id), 'POST'); },
     updateSeries: function (id, patch) { return sync('/api/updateseries?id=' + enc(id), 'POST', patch); },
     setSources: function (j) { return sync('/api/sources', 'POST', j); },
+    setFavorites: function (j) { return sync('/api/favorites', 'POST', j); },
     pickFolder: function () { sync('/api/pickfolder', 'POST'); },
     pickCover: function (id) { sync('/api/pickcover?id=' + enc(id), 'POST'); },
     openSite: function (u, n) { sync('/api/opensite?url=' + enc(u) + '&name=' + enc(n || ''), 'POST'); },

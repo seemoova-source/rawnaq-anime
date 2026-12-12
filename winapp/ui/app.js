@@ -3,13 +3,15 @@
   'use strict';
 
   var PRESET_SOURCES = [
-    { id: 'preset-donghua-arabic', name: 'دونغهوا أرابيك', url: 'https://www.donghuarabic.com/', note: 'دونغهوا مترجم عربي · مجاني' },
     { id: 'preset-mknov', name: 'مملكة الدونغهوا', url: 'https://d.mknov.com/', note: 'دونغهوا مترجمة · مجاني' },
     { id: 'preset-emixap', name: 'Emixap', url: 'https://emixap.com/', note: 'دونغهوا وأنمي صيني بترجمة · مجاني' }
   ];
 
   /* المصادر الرسمية اللي بتحتاج اشتراك اتشالت من الافتراضي (طلب حمدي، ديسمبر 2026).
      لو حب يضيف أي موقع تاني، بيضيفه بنفسه من «ضيف مصدر». */
+  /* مواقع اتشالت بعد ما اتأكد إنها مش بتشتغل بشكل موثوق */
+  var REMOVED_PRESETS = ['https://www.donghuarabic.com/'];
+
   var OLD_OFFICIAL = [
     'https://www.crunchyroll.com/', 'https://shahid.mbc.net/', 'https://www.netflix.com/browse/genre/7424',
     'https://www.primevideo.com/', 'https://www.disneyplus.com/', 'https://www.bilibili.tv/',
@@ -49,7 +51,18 @@
       return { id: 'src' + i, name: x.name, url: x.url, note: x.note || '', addedAt: Date.now() - (1000 - i) };
     });
     lib.removedPresets = Array.isArray(d.removedPresets) ? d.removedPresets : [];
+    lib.favorites = Array.isArray(d.favorites) ? d.favorites : [];
     var added = false;
+    if (!lib.settings.removedClean) {
+      var b2 = lib.sources.length;
+      lib.sources = lib.sources.filter(function (x) {
+        var u = String(x.url || '').replace(/\/+$/, '');
+        return REMOVED_PRESETS.indexOf(u) < 0;
+      });
+      lib.settings.removedClean = true;
+      saveSettings();
+      if (lib.sources.length !== b2) added = true;
+    }
     if (!lib.settings.officialCleaned) {
       var before = lib.sources.length;
       lib.sources = lib.sources.filter(function (x) {
@@ -174,6 +187,22 @@
         '<div class="note"><span class="ic">ⓘ</span><span>البرنامج يشغّل ملفاتك اللي عندك على الجهاز ويفتح مواقع المشاهدة الرسمية بس · مفيش أي تحميل أو توزيع لمحتوى.</span></div>';
       return h;
     }
+    if (!query.trim() && (lib.favorites || []).length) {
+      h += '<div class="sect"><h2>المفضلة</h2><div class="line"></div><span class="count">' + lib.favorites.length + '</span></div><div class="favrow">';
+      lib.favorites.forEach(function (f) {
+        var isSeries = f.kind === 'series';
+        var s2 = isSeries ? seriesById(f.ref) : null;
+        var title = f.title || (s2 ? s2.title : '') || 'مفضلة';
+        var sub = isSeries ? 'مسلسل في مكتبتك' : (f.note || String(f.ref || '').replace(/^https?:\/\//, '').split('/')[0]);
+        var tile = '';
+        if (s2) tile = '<div class="favcover">' + coverImg(s2, esc((title || '؟').charAt(0))) + '</div>';
+        else tile = '<div class="favcover link"><span>' + esc((title || '؟').trim().charAt(0)) + '</span></div>';
+        h += '<div class="fav" data-fav="' + esc(f.id) + '">' + tile +
+          '<div class="ft">' + esc(title) + '</div><div class="fs">' + esc(sub) + '</div>' +
+          '<button class="favx" data-act="delfav" data-id="' + esc(f.id) + '" title="شيل من المفضلة">✕</button></div>';
+      });
+      h += '</div>';
+    }
     h += '<div class="sect"><h2>' + (query.trim() ? 'نتيجة البحث' : 'مكتبتك') + '</h2><div class="line"></div><span class="count">' + list.length + ' مسلسل</span></div>';
     if (!list.length) h += '<div class="empty"><div class="ring">⌕</div><h3>مفيش نتيجة</h3><p>جرّب اسم تاني.</p></div>';
     h += '<div class="grid">';
@@ -210,6 +239,7 @@
       '<div class="desc">' + esc(s.desc || 'مفيش وصف. ضيفه من زرار تعديل الاسم والوصف.') + '</div>' +
       '<div class="acts" style="margin-top:14px">' +
       (next ? '<button class="btn gold" data-act="play" data-id="' + esc(next.id) + '">▶ ' + (pct(next) > 0 ? 'كمّل التشغيل' : 'تشغيل') + '</button>' : '') +
+      '<button class="btn ' + (isFav('series', s.id) ? 'gold' : 'ghost') + ' sm" data-act="fav" data-id="' + esc(s.id) + '">' + (isFav('series', s.id) ? '★ في المفضلة' : '☆ أضف للمفضلة') + '</button>' +
       '<button class="btn ghost sm" data-act="rename" data-id="' + esc(s.id) + '">تعديل الاسم والوصف</button>' +
       '<button class="btn ghost sm" data-act="cover" data-id="' + esc(s.id) + '">تغيير الغلاف</button>' +
       '<button class="btn danger sm" data-act="del" data-id="' + esc(s.id) + '">حذف من المكتبة</button>' +
@@ -252,7 +282,7 @@
         '<button class="srcx" data-act="delsrc" data-id="' + esc(src.id) + '" title="حذف">✕</button></div>';
     });
     h += '</div>';
-    h += '<div class="note"><span class="ic">★</span><span>مواقع الدونغهوا العربي المجانية جاهزة فوق (دونغهوا أرابيك، مملكة الدونغهوا، Emixap). ضغطة واحدة بتفتحها جوه البرنامج.</span></div>';
+    h += '<div class="note"><span class="ic">★</span><span>مواقع الدونغهوا العربي المجانية جاهزة فوق (مملكة الدونغهوا، Emixap). ضغطة واحدة بتفتحها جوه البرنامج.</span></div>';
     h += '<div class="note"><span class="ic">ⓘ</span><span>المصادر دي مواقع بتضيفها انت مرة واحدة، والبرنامج يفتحها جواه في المتصفح. لو الصفحة فيها فيديو مباشر تقدر تشغّله في المشغّل بالترجمة. البرنامج مبيحمّلش ولا بيوزّع أي محتوى.</span></div>';
     return h;
   }
@@ -276,6 +306,8 @@
       '<div class="panelbox">' +
       '<div class="row"><div class="lab"><div class="n">المكتبة</div><div class="d">' + lib.series.length + ' مسلسل · ' + eps + ' حلقة</div></div>' +
       '<button class="btn ghost sm" data-act="add">＋ إضافة</button></div>' +
+      '<div class="row"><div class="lab"><div class="n">المفضلة</div><div class="d">' + (lib.favorites || []).length + ' عنصر محفوظ</div></div>' +
+      '<button class="btn ghost sm" data-act="back">عرض</button></div>' +
       '<div class="row"><div class="lab"><div class="n">المصادر</div><div class="d">' + (lib.sources || []).length + ' مصدر مضافة</div></div>' +
       '<button class="btn ghost sm" data-act="gotosrc">إدارة</button></div>' +
       '<div class="row"><div class="lab"><div class="n">سجل المشاهدة</div><div class="d">يمسح «كمّل من حيث ما وقفت» وكل مواضع التوقف</div></div>' +
@@ -330,7 +362,24 @@
         if (a === 'addsrc') { return sourceDialog(null); }
         if (a === 'delsrc') { return delSource(id); }
         if (a === 'gotosrc') { return setTab('sites'); }
+        if (a === 'fav') {
+          var sr = seriesById(id);
+          return toggleFav('series', id, sr ? sr.title : '', '');
+        }
+        if (a === 'delfav') {
+          var fid = this.getAttribute('data-id');
+          lib.favorites = (lib.favorites || []).filter(function (y) { return y.id !== fid; });
+          persistFavorites(); render(); toast('اتشال من المفضلة');
+          return;
+        }
         if (a === 'clear') return clearProgress();
+      };
+    }
+    var favs = root.querySelectorAll('[data-fav]');
+    for (var fi = 0; fi < favs.length; fi++) {
+      favs[fi].onclick = function (ev) {
+        if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-act')) return;
+        openFav(this.getAttribute('data-fav'));
       };
     }
     var srcs = root.querySelectorAll('[data-src]');
@@ -360,6 +409,33 @@
     else window.open(u, '_blank');
   }
   function saveSettings() { call('saveSettings', JSON.stringify(lib.settings)); }
+  function persistFavorites() { if (has('setFavorites')) call('setFavorites', JSON.stringify(lib.favorites || [])); }
+  function isFav(kind, ref) {
+    return (lib.favorites || []).some(function (f) { return f.kind === kind && f.ref === ref; });
+  }
+  function toggleFav(kind, ref, title, note) {
+    lib.favorites = lib.favorites || [];
+    var i = -1;
+    for (var k = 0; k < lib.favorites.length; k++) {
+      if (lib.favorites[k].kind === kind && lib.favorites[k].ref === ref) { i = k; break; }
+    }
+    if (i >= 0) { lib.favorites.splice(i, 1); toast('اتشال من المفضلة'); }
+    else {
+      lib.favorites.unshift({
+        id: 'fav' + Date.now(), kind: kind, ref: ref, title: title || '',
+        note: note || '', addedAt: Date.now()
+      });
+      toast('اتضاف للمفضلة ★');
+    }
+    persistFavorites(); render();
+  }
+  function openFav(id) {
+    var f = (lib.favorites || []).filter(function (x) { return x.id === id; })[0];
+    if (!f) return;
+    if (f.kind === 'series') { route = { name: 'series', id: f.ref }; window.scrollTo(0, 0); render(); }
+    else if (has('openSite')) call('openSite', f.ref, f.title || '');
+    else window.open(f.ref, '_blank');
+  }
   function persistSources() {
     if (has('setSources')) call('setSources', JSON.stringify(lib.sources || []));
     if (has('setRemovedPresets')) call('setRemovedPresets', JSON.stringify(lib.removedPresets || []));
