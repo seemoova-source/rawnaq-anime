@@ -2,21 +2,22 @@
 (function () {
   'use strict';
 
-  var DEFAULT_SOURCES = [
-    { name: 'Crunchyroll', url: 'https://www.crunchyroll.com/', note: 'أنمي ياباني مترجم' },
-    { name: 'Shahid', url: 'https://shahid.mbc.net/', note: 'أنمي ومسلسلات مترجمة ومدبلجة' },
-    { name: 'Netflix', url: 'https://www.netflix.com/browse/genre/7424', note: 'أنمي ياباني ومسلسلات آسيوية' },
-    { name: 'Prime Video', url: 'https://www.primevideo.com/', note: 'أنمي ومحتوى آسيوي' },
-    { name: 'Disney+', url: 'https://www.disneyplus.com/', note: 'أنمي واستوديوهات يابانية' },
-    { name: 'Bilibili', url: 'https://www.bilibili.tv/', note: 'دونغهوا صيني مترجم' },
-    { name: 'iQIYI', url: 'https://www.iq.com/', note: 'أنمي صيني ومسلسلات مترجمة' },
-    { name: 'WeTV', url: 'https://wetv.vip/', note: 'مسلسلات وأنمي صيني مترجم' },
-    { name: 'Youku', url: 'https://www.youku.tv/', note: 'محتوى صيني مترجم' },
-    { name: 'Viki', url: 'https://www.viki.com/', note: 'آسيوي مترجم بلغات كثيرة' },
-    { name: 'ADN', url: 'https://animationdigitalnetwork.com/', note: 'Animation Digital Network' },
-    { name: 'Muse Asia', url: 'https://www.youtube.com/@MuseAsia', note: 'قناة رسمية على يوتيوب' },
-    { name: 'Ani-One Asia', url: 'https://www.youtube.com/@AniOneAsia', note: 'قناة رسمية على يوتيوب' }
+  var PRESET_SOURCES = [
+    { id: 'preset-donghua-arabic', name: 'دونغهوا أرابيك', url: 'https://www.donghuarabic.com/', note: 'دونغهوا مترجم عربي · مجاني' },
+    { id: 'preset-mknov', name: 'مملكة الدونغهوا', url: 'https://d.mknov.com/', note: 'دونغهوا مترجمة · مجاني' },
+    { id: 'preset-emixap', name: 'Emixap', url: 'https://emixap.com/', note: 'دونغهوا وأنمي صيني بترجمة · مجاني' }
   ];
+
+  /* المصادر الرسمية اللي بتحتاج اشتراك اتشالت من الافتراضي (طلب حمدي، ديسمبر 2026).
+     لو حب يضيف أي موقع تاني، بيضيفه بنفسه من «ضيف مصدر». */
+  var OLD_OFFICIAL = [
+    'https://www.crunchyroll.com/', 'https://shahid.mbc.net/', 'https://www.netflix.com/browse/genre/7424',
+    'https://www.primevideo.com/', 'https://www.disneyplus.com/', 'https://www.bilibili.tv/',
+    'https://www.iq.com/', 'https://wetv.vip/', 'https://www.youku.tv/', 'https://www.viki.com/',
+    'https://animationdigitalnetwork.com/', 'https://www.youtube.com/@MuseAsia', 'https://www.youtube.com/@AniOneAsia'
+  ];
+
+  var DEFAULT_SOURCES = [];
 
   var el = function (id) { return document.getElementById(id); };
   var lib = { version: 1, series: [], settings: { subScale: 1, subBg: true, autoNext: true }, lastWatched: null };
@@ -47,7 +48,34 @@
     lib.sources = hadSources ? d.sources : DEFAULT_SOURCES.map(function (x, i) {
       return { id: 'src' + i, name: x.name, url: x.url, note: x.note || '', addedAt: Date.now() - (1000 - i) };
     });
-    if (!hadSources) persistSources();
+    lib.removedPresets = Array.isArray(d.removedPresets) ? d.removedPresets : [];
+    var added = false;
+    if (!lib.settings.officialCleaned) {
+      var before = lib.sources.length;
+      lib.sources = lib.sources.filter(function (x) {
+        var u = String(x.url || '').replace(/\/+$/, '');
+        return OLD_OFFICIAL.indexOf(u) < 0;
+      });
+      lib.settings.officialCleaned = true;
+      saveSettings();
+      if (lib.sources.length !== before) added = true;
+    }
+    PRESET_SOURCES.forEach(function (p) {
+      if (lib.removedPresets.indexOf(p.id) >= 0) return;
+      var exists = lib.sources.some(function (x) {
+        return x.id === p.id || String(x.url || '').replace(/\/+$/, '') === p.url.replace(/\/+$/, '');
+      });
+      if (!exists) {
+        lib.sources.push({ id: p.id, name: p.name, url: p.url, note: p.note, addedAt: Date.now() });
+        added = true;
+      }
+    });
+    lib.sources.sort(function (a, b) {
+      var pa = String(a.id).indexOf('preset-') === 0 ? 0 : 1;
+      var pb = String(b.id).indexOf('preset-') === 0 ? 0 : 1;
+      return pa - pb;
+    });
+    if (!hadSources || added) persistSources();
   }
   function reload() { norm(call('getLibrary')); render(); }
 
@@ -224,6 +252,7 @@
         '<button class="srcx" data-act="delsrc" data-id="' + esc(src.id) + '" title="حذف">✕</button></div>';
     });
     h += '</div>';
+    h += '<div class="note"><span class="ic">★</span><span>مواقع الدونغهوا العربي المجانية جاهزة فوق (دونغهوا أرابيك، مملكة الدونغهوا، Emixap). ضغطة واحدة بتفتحها جوه البرنامج.</span></div>';
     h += '<div class="note"><span class="ic">ⓘ</span><span>المصادر دي مواقع بتضيفها انت مرة واحدة، والبرنامج يفتحها جواه في المتصفح. لو الصفحة فيها فيديو مباشر تقدر تشغّله في المشغّل بالترجمة. البرنامج مبيحمّلش ولا بيوزّع أي محتوى.</span></div>';
     return h;
   }
@@ -331,7 +360,10 @@
     else window.open(u, '_blank');
   }
   function saveSettings() { call('saveSettings', JSON.stringify(lib.settings)); }
-  function persistSources() { if (has('setSources')) call('setSources', JSON.stringify(lib.sources || [])); }
+  function persistSources() {
+    if (has('setSources')) call('setSources', JSON.stringify(lib.sources || []));
+    if (has('setRemovedPresets')) call('setRemovedPresets', JSON.stringify(lib.removedPresets || []));
+  }
   function sourceDialog(id) {
     var src = null;
     if (id) { src = (lib.sources || []).filter(function (x) { return x.id === id; })[0]; }
@@ -393,6 +425,11 @@
     if (x === 'srcdel') {
       var did = ev.target.getAttribute('data-id');
       lib.sources = (lib.sources || []).filter(function (y) { return y.id !== did; });
+      if (String(did).indexOf('preset-') === 0) {
+        lib.removedPresets = lib.removedPresets || [];
+        if (lib.removedPresets.indexOf(did) < 0) lib.removedPresets.push(did);
+        if (has('setRemovedPresets')) call('setRemovedPresets', JSON.stringify(lib.removedPresets));
+      }
       persistSources(); closeDialog(); render(); toast('اتشال من المصادر');
       return;
     }

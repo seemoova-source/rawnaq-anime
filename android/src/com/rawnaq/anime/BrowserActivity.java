@@ -191,6 +191,8 @@ public class BrowserActivity extends Activity {
     private void sniff(String u) {
         if (u == null || u.length() == 0) return;
         String path = u.toLowerCase(Locale.US);
+        // إعلانات Dailymotion وغيرها بتطلب روابط بآخر m3u8 وهي مش الفيديو
+        if (path.contains("vmap") || path.contains("ciid=") || path.contains("cookiesync")) return;
         int q = path.indexOf('?');
         if (q > 0) path = path.substring(0, q);
         for (String e : MEDIA_EXT) {

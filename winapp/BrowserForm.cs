@@ -206,6 +206,8 @@ namespace RawnaqAnime
             {
                 string u = e.Request.Uri;
                 if (string.IsNullOrEmpty(u)) return;
+                string lowAll = u.ToLowerInvariant();
+                if (lowAll.Contains("vmap") || lowAll.Contains("ciid=") || lowAll.Contains("cookiesync")) return;
                 string p = u;
                 int q = p.IndexOf('?');
                 if (q > 0) p = p.Substring(0, q);

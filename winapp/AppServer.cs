@@ -234,7 +234,7 @@ namespace RawnaqAnime
                     return;
 
                 case "info":
-                    Respond(ctx, "{\"version\":\"1.0\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
+                    Respond(ctx, "{\"version\":\"1.2\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
                     return;
 
                 case "cover":

@@ -13,7 +13,7 @@
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Company>Seemoova</Company>
     <Product>Rawnaq Anime</Product>
     <AssemblyTitle>رونق الأنمي</AssemblyTitle>
