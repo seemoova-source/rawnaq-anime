@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#07080C</color>
+    <color name="panel">#101219</color>
+    <color name="gold">#D8B45A</color>
+    <color name="gold_light">#F6E3A8</color>
+    <color name="text">#F2EFE7</color>
+    <color name="muted">#9AA2B2</color>
+</resources>

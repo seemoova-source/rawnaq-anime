@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">رونق الأنمي</string>
+    <string name="pick_folder">اختار مجلد المسلسل</string>
+    <string name="no_video">المجلد ده مفيش فيه أي فيديو</string>
+</resources>

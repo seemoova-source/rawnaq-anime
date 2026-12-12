@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<title>رونق الأنمي</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark"></div>
+      <h1>رونق الأنمي<span>RAWNAQ ANIME</span></h1>
+    </div>
+    <div class="search" id="searchWrap">
+      <input id="q" type="search" placeholder="ابحث عن مسلسل..." autocomplete="off">
+      <span class="ic">⌕</span>
+    </div>
+  </header>
+  <main class="main" id="view"></main>
+</div>
+
+<nav class="nav" id="nav">
+  <div class="pill">
+    <button data-tab="library" class="on"><span class="ic">▦</span>المكتبة</button>
+    <button data-tab="sites"><span class="ic">◍</span>المصادر</button>
+    <button data-tab="settings"><span class="ic">⚙</span>الإعدادات</button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- web player (Windows build); on Android playback happens in the native player -->
+<div class="player" id="player">
+  <video id="vid" playsinline></video>
+  <div class="subs" id="subs"></div>
+  <button class="icb big close" id="pClose">✕</button>
+  <div class="ctl" id="pctl">
+    <div class="line"><div class="ttl" id="pTitle"></div></div>
+    <div class="line">
+      <button class="icb big" id="pPlay">▶</button>
+      <span class="t" id="pCur">00:00</span>
+      <div class="seek" id="pSeek"><div class="tr"><i id="pFill"></i><b id="pKnob"></b></div></div>
+      <span class="t" id="pDur">00:00</span>
+      <button class="icb" id="pMinus" title="تصغير الترجمة">A−</button>
+      <button class="icb" id="pPlus" title="تكبير الترجمة">A+</button>
+      <button class="icb" id="pBg" title="خلفية الترجمة">▣</button>
+      <button class="icb" id="pColor" title="لون الترجمة">◐</button>
+      <button class="icb" id="pSubFile" title="تحميل ملف ترجمة">CC</button>
+      <input type="file" id="pSubInput" accept=".srt,.ass,.ssa,.vtt" style="display:none">
+      <button class="icb" id="pNext" title="الحلقة التالية">⏭</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/hls.min.js"></script>
+<script src="bridge-web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
