@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رونق الأنمي</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f2e9d8;font-family:system-ui,Tahoma,sans-serif;text-align:center;padding:24px}
+h1{font-size:22px;margin:0 0 8px;color:#e7c46a}p{color:#a9a49b;font-size:14px}</style></head>
+<body><div><h1>رونق الأنمي</h1><p id="s">جاري الإرسال…</p></div>
+<script>
+window.__res = '';
+window.rawnaqSend = function (p) {
+  window.__res = '';
+  try { document.getElementById('s').textContent = 'جاري الإرسال…'; } catch (e) { }
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(p)
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    var ok = !!(j && j.success);
+    window.__res = ok ? 'ok' : 'fail';
+    try { document.getElementById('s').textContent = ok ? 'تم' : 'لم يتم'; } catch (e) { }
+    try { if (window.RawnaqIdea) window.RawnaqIdea.done(ok ? 'true' : 'false'); } catch (e) { }
+  }).catch(function () {
+    window.__res = 'fail';
+    try { document.getElementById('s').textContent = 'لم يتم'; } catch (e) { }
+    try { if (window.RawnaqIdea) window.RawnaqIdea.done('false'); } catch (e) { }
+  });
+};
+</script>
+</body></html>
