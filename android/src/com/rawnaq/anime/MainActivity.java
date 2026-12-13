@@ -134,6 +134,17 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) pushLibrary();
+        final MainActivity self = this;
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    if (LibraryStore.get(self).ideas().length() > 0) {
+                        Ideas.flush(self);
+                        pushLibrary();
+                    }
+                } catch (Exception ignored) { }
+            }
+        }).start();
     }
 
     @Override
@@ -297,6 +308,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String queueIdea(String name, String text) {
             return LibraryStore.get(MainActivity.this).queueIdea(name, text);
+        }
+
+        /** يحفظ الاقتراح فورًا، والإرسال بيحصل في الخلفية (عشان الواجهة متتعلّقش). */
+        @JavascriptInterface
+        public String sendIdea(final String name, final String text) {
+            LibraryStore.get(MainActivity.this).queueIdea(name, text);
+            final MainActivity self = MainActivity.this;
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        Ideas.flush(self);
+                        pushLibrary();
+                    } catch (Exception ignored) { }
+                }
+            }).start();
+            return "queued";
         }
 
         @JavascriptInterface

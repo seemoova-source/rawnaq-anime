@@ -234,7 +234,7 @@ namespace RawnaqAnime
                     return;
 
                 case "info":
-                    Respond(ctx, "{\"version\":\"1.4\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
+                    Respond(ctx, "{\"version\":\"1.5\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
                     return;
 
                 case "cover":
@@ -275,6 +275,20 @@ namespace RawnaqAnime
                     Store.SaveSettings(Body(ctx.Request));
                     Respond(ctx, "{\"ok\":true}", 200);
                     return;
+
+                case "sendidea":
+                {
+                    string nm = Q(query, "name");
+                    string tx = Q(query, "text");
+                    Store.QueueIdea(nm, tx);
+                    Respond(ctx, "queued", 200);
+                    System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        try { Ideas.Flush(); if (_main != null) _main.BeginInvoke(new Action(_main.PushLibrary)); }
+                        catch { }
+                    });
+                    return;
+                }
 
                 case "queueidea":
                     Store.QueueIdea(Q(query, "name"), Q(query, "text"));

@@ -308,7 +308,7 @@
       '<div class="row"><div class="lab"><div class="n">المكتبة</div><div class="d">' + lib.series.length + ' مسلسل · ' + eps + ' حلقة</div></div>' +
       '<button class="btn ghost sm" data-act="add">＋ إضافة</button></div>' +
       '<div class="row"><div class="lab"><div class="n">اقترح فكرة</div><div class="d">' +
-        ((lib.ideas || []).length ? ('في ' + lib.ideas.length + ' اقتراح مستني الإرسال') : 'ابعت اقتراحك لصاحب التطبيق') +
+        ((lib.ideas || []).length ? ('في ' + lib.ideas.length + ' اقتراح محفوظ مستني الإرسال') : 'ابعت اقتراحك لصاحب التطبيق') +
         '</div></div><button class="btn gold sm" data-act="idea">اقترح</button></div>' +
       '<div class="row"><div class="lab"><div class="n">المفضلة</div><div class="d">' + (lib.favorites || []).length + ' عنصر محفوظ</div></div>' +
       '<button class="btn ghost sm" data-act="back">عرض</button></div>' +
@@ -414,48 +414,26 @@
     else window.open(u, '_blank');
   }
   function saveSettings() { call('saveSettings', JSON.stringify(lib.settings)); }
-  var SUGGEST_URL = 'https://seemoova-source.github.io/rawnaq-anime/suggest.html';
   function ideaDialog() {
     var pending = (lib.ideas || []).length;
     dialog('<h3>اقترح فكرة</h3>' +
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 6px">فكرتك بتوصل لصاحب التطبيق مع اسم التطبيق.</p>' +
-      (pending ? '<p style="color:var(--gold2);font-size:12px;margin:0 0 8px">عندك ' + pending + ' اقتراح مستني الإرسال. لو النت رجع، اضغط «إرسال المعلّق».</p>' : '') +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 6px">فكرتك بتوصل لصاحب التطبيق مع اسم التطبيق وإصداره.</p>' +
+      (pending ? '<p style="color:var(--gold2);font-size:12px;margin:0 0 8px">في ' + pending + ' اقتراح محفوظ مستني الإرسال، هيتبعت لوحده أول ما النت يرجع.</p>' : '') +
       '<input id="iN" placeholder="اسمك (اختياري)">' +
       '<textarea id="iT" placeholder="اكتب فكرتك..." style="margin-top:8px;min-height:110px;width:100%;padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);color:var(--text);font-family:inherit;font-size:14px;resize:vertical"></textarea>' +
       '<div class="foot"><button class="btn gold sm" data-x="ideasend">إرسال</button>' +
-      (pending ? '<button class="btn ghost sm" data-x="ideapending">إرسال المعلّق (' + pending + ')</button>' : '') +
       '<button class="btn ghost sm" data-x="close">إلغاء</button></div>');
-  }
-
-  function ideaSendNow(name, text) {
-    var url = SUGGEST_URL + '?app=' + encodeURIComponent('رونق الأنمي') +
-      '&name=' + encodeURIComponent(name || '') + '&idea=' + encodeURIComponent(text) + '&auto=1';
-    if (has('openSite')) call('openSite', url, 'اقترح فكرة');
-    else window.open(url, '_blank');
   }
 
   function ideaSubmit() {
     var name = (el('iN').value || '').trim();
     var text = (el('iT').value || '').trim();
     if (text.length < 3) { toast('اكتب الفكرة الأول'); return; }
-    if (has('queueIdea')) call('queueIdea', name, text);
+    call('sendIdea', name, text);
     closeDialog();
     var online = (typeof navigator.onLine === 'undefined') ? true : navigator.onLine;
-    if (online) {
-      ideaSendNow(name, text);
-      toast('هتفتح صفحة الإرسال، دوس إرسال وهتوصل');
-    } else {
-      toast('اتحفظت. هتتبعت لما النت يرجع');
-      render();
-    }
-  }
-
-  function ideaSendPending() {
-    var list = lib.ideas || [];
-    if (!list.length) return;
-    closeDialog();
-    ideaSendNow(list[0].name || '', list[0].text || '');
-    toast('بتبعت الاقتراحات المعلّقة');
+    toast(online ? 'اتحفظت، وبتتبعت دلوقتي' : 'اتحفظت. هتتبعت لوحدها أول ما النت يرجع');
+    setTimeout(function () { reload(); }, 400);
   }
 
   function persistFavorites() { if (has('setFavorites')) call('setFavorites', JSON.stringify(lib.favorites || [])); }
@@ -548,7 +526,6 @@
       return;
     }
     if (x === 'ideasend') { ideaSubmit(); return; }
-    if (x === 'ideapending') { ideaSendPending(); return; }
     if (x === 'srcdel') {
       var did = ev.target.getAttribute('data-id');
       lib.sources = (lib.sources || []).filter(function (y) { return y.id !== did; });

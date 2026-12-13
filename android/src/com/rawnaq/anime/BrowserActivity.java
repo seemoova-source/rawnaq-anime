@@ -90,10 +90,6 @@ public class BrowserActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView v, String url, Bitmap fav) {
-                if (url != null && url.contains("rawnaq-anime/sent.html")) {
-                    LibraryStore.get(BrowserActivity.this).markAllIdeasSent();
-                    Toast.makeText(BrowserActivity.this, "اتبعث الاقتراح", Toast.LENGTH_SHORT).show();
-                }
                 prog.setVisibility(View.VISIBLE);
                 if (url != null && !url.startsWith("file:///android_asset")) addr.setText(url);
                 nav();

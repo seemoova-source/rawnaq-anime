@@ -121,6 +121,22 @@ namespace RawnaqAnime
             return id;
         }
 
+        public static void RemoveIdea(string id)
+        {
+            try
+            {
+                var arr = Data["ideas"] as JArray;
+                if (arr == null) return;
+                for (int i = arr.Count - 1; i >= 0; i--)
+                {
+                    var o = arr[i] as JObject;
+                    if (o != null && o.Value<string>("id") == id) arr.RemoveAt(i);
+                }
+                Save();
+            }
+            catch { }
+        }
+
         public static void MarkAllIdeasSent()
         {
             try { Data["ideas"] = new JArray(); Save(); } catch { }

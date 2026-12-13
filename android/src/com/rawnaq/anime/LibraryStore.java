@@ -89,6 +89,16 @@ public class LibraryStore {
         return id;
     }
 
+    public synchronized void removeIdea(String id) {
+        JSONArray arr = ideas();
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o != null && !id.equals(o.optString("id"))) out.put(o);
+        }
+        try { data.put("ideas", out); save(); } catch (Exception ignored) { }
+    }
+
     public synchronized void markAllIdeasSent() {
         try { data.put("ideas", new JSONArray()); save(); } catch (Exception ignored) { }
     }

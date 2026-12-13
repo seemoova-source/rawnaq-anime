@@ -174,15 +174,6 @@ namespace RawnaqAnime
                         _back.ForeColor = core.CanGoBack ? Color.FromArgb(246, 227, 168) : Color.FromArgb(90, 96, 112);
                         _fwd.ForeColor = core.CanGoForward ? Color.FromArgb(246, 227, 168) : Color.FromArgb(90, 96, 112);
                         SyncFav();
-                        try
-                        {
-                            if (core.Source != null && core.Source.Contains("rawnaq-anime/sent.html"))
-                            {
-                                Store.MarkAllIdeasSent();
-                                _main.PushLibrary();
-                            }
-                        }
-                        catch { }
                     };
                     core.DocumentTitleChanged += delegate { try { Text = core.DocumentTitle; } catch { } };
                     _ready = true;
