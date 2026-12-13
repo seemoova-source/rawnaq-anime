@@ -14,6 +14,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -24,6 +26,9 @@ public class MainActivity extends Activity {
     private static final int REQ_COVER = 12;
 
     private WebView web;
+    private FrameLayout rootView;
+    private volatile boolean pageLoaded = false;
+    private String lastError = "";
     private final Handler ui = new Handler(Looper.getMainLooper());
     private String pendingCoverFor = null;
 
@@ -31,6 +36,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         FrameLayout root = new FrameLayout(this);
+        rootView = root;
         root.setBackgroundColor(0xFF07080C);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -49,10 +55,79 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(false);
         s.setTextZoom(100);
         web.setBackgroundColor(0xFF07080C);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                pageLoaded = true;
+                removeErrorOverlay();
+            }
+
+            @Override
+            public void onReceivedError(WebView v, int errorCode, String description, String failingUrl) {
+                lastError = description == null ? ("كود " + errorCode) : description;
+                if (failingUrl != null && failingUrl.contains("android_asset")) {
+                    ui.postDelayed(new Runnable() {
+                        public void run() { if (!pageLoaded) showErrorOverlay(); }
+                    }, 1200);
+                }
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "App");
         web.loadUrl("file:///android_asset/ui/index.html");
+        ui.postDelayed(new Runnable() {
+            public void run() { if (!pageLoaded) showErrorOverlay(); }
+        }, 9000);
+    }
+
+    /** لو الواجهة ما اتحمّلتش لأي سبب، بنعرض رسالة واضحة بدل شاشة سودة. */
+    private void showErrorOverlay() {
+        if (rootView == null || pageLoaded) return;
+        if (rootView.findViewWithTag("loaderr") != null) return;
+        LinearLayout box = new LinearLayout(this);
+        box.setTag("loaderr");
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        box.setBackgroundColor(0xFF07080C);
+        box.setPadding(48, 48, 48, 48);
+
+        TextView t = new TextView(this);
+        t.setText("الواجهة مش بتحمّل على الجهاز ده.\n\n" +
+                (lastError.length() > 0 ? "السبب: " + lastError + "\n\n" : "") +
+                "جرّب تحديث تطبيق Android System WebView من متجر جوجل، وبعدها اضغط إعادة المحاولة.");
+        t.setTextColor(0xFFF2EFE7);
+        t.setTextSize(16);
+        t.setGravity(android.view.Gravity.CENTER);
+        box.addView(t);
+
+        TextView btn = new TextView(this);
+        btn.setText("إعادة المحاولة");
+        btn.setTextColor(0xFF100D07);
+        btn.setTextSize(16);
+        btn.setGravity(android.view.Gravity.CENTER);
+        btn.setBackgroundColor(0xFFD8B45A);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, 120);
+        lp.topMargin = 32;
+        btn.setLayoutParams(lp);
+        btn.setPadding(40, 0, 40, 0);
+        btn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                removeErrorOverlay();
+                pageLoaded = false;
+                if (web != null) web.loadUrl("file:///android_asset/ui/index.html");
+            }
+        });
+        box.addView(btn);
+
+        rootView.addView(box, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void removeErrorOverlay() {
+        if (rootView == null) return;
+        View v = rootView.findViewWithTag("loaderr");
+        if (v != null) rootView.removeView(v);
     }
 
     @Override
