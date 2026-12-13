@@ -102,6 +102,30 @@ namespace RawnaqAnime
             try { Data["settings"] = JObject.Parse(json); Save(); } catch { }
         }
 
+        public static string QueueIdea(string name, string text)
+        {
+            string id = "idea" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            try
+            {
+                var arr = Data["ideas"] as JArray;
+                if (arr == null) { arr = new JArray(); Data["ideas"] = arr; }
+                var o = new JObject();
+                o["id"] = id;
+                o["name"] = name ?? "";
+                o["text"] = text ?? "";
+                o["at"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                arr.Add(o);
+                Save();
+            }
+            catch { }
+            return id;
+        }
+
+        public static void MarkAllIdeasSent()
+        {
+            try { Data["ideas"] = new JArray(); Save(); } catch { }
+        }
+
         public static void SetFavorites(string json)
         {
             try { Data["favorites"] = JArray.Parse(json); Save(); } catch { }

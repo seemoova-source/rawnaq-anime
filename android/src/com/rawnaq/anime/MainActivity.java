@@ -295,6 +295,11 @@ public class MainActivity extends Activity {
         public String setFavorites(String j) { return LibraryStore.get(MainActivity.this).setFavorites(j); }
 
         @JavascriptInterface
+        public String queueIdea(String name, String text) {
+            return LibraryStore.get(MainActivity.this).queueIdea(name, text);
+        }
+
+        @JavascriptInterface
         public void saveSettings(String j) { LibraryStore.get(MainActivity.this).saveSettings(j); }
 
         @JavascriptInterface

@@ -234,7 +234,7 @@ namespace RawnaqAnime
                     return;
 
                 case "info":
-                    Respond(ctx, "{\"version\":\"1.3\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
+                    Respond(ctx, "{\"version\":\"1.4\",\"platform\":\"Windows\",\"name\":\"رونق الأنمي\"}", 200);
                     return;
 
                 case "cover":
@@ -273,6 +273,11 @@ namespace RawnaqAnime
 
                 case "settings":
                     Store.SaveSettings(Body(ctx.Request));
+                    Respond(ctx, "{\"ok\":true}", 200);
+                    return;
+
+                case "queueidea":
+                    Store.QueueIdea(Q(query, "name"), Q(query, "text"));
                     Respond(ctx, "{\"ok\":true}", 200);
                     return;
 

@@ -68,6 +68,31 @@ public class LibraryStore {
     public synchronized JSONObject data() { return data; }
     public synchronized String json() { return data.toString(); }
 
+    public synchronized JSONArray ideas() {
+        JSONArray a = data.optJSONArray("ideas");
+        if (a == null) { a = new JSONArray(); try { data.put("ideas", a); } catch (Exception ignored) { } }
+        return a;
+    }
+
+    /** يحفظ اقتراح محليًا قبل أي إرسال، عشان مفيش اقتراح يضيع. */
+    public synchronized String queueIdea(String name, String text) {
+        String id = "idea" + System.currentTimeMillis();
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", id);
+            o.put("name", name == null ? "" : name);
+            o.put("text", text == null ? "" : text);
+            o.put("at", System.currentTimeMillis());
+            ideas().put(o);
+            save();
+        } catch (Exception ignored) { }
+        return id;
+    }
+
+    public synchronized void markAllIdeasSent() {
+        try { data.put("ideas", new JSONArray()); save(); } catch (Exception ignored) { }
+    }
+
     public synchronized JSONArray favorites() {
         JSONArray a = data.optJSONArray("favorites");
         if (a == null) { a = new JSONArray(); try { data.put("favorites", a); } catch (Exception ignored) { } }

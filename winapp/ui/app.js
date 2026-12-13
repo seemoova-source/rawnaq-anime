@@ -52,6 +52,7 @@
     });
     lib.removedPresets = Array.isArray(d.removedPresets) ? d.removedPresets : [];
     lib.favorites = Array.isArray(d.favorites) ? d.favorites : [];
+    lib.ideas = Array.isArray(d.ideas) ? d.ideas : [];
     var added = false;
     if (!lib.settings.removedClean) {
       var b2 = lib.sources.length;
@@ -306,6 +307,9 @@
       '<div class="panelbox">' +
       '<div class="row"><div class="lab"><div class="n">المكتبة</div><div class="d">' + lib.series.length + ' مسلسل · ' + eps + ' حلقة</div></div>' +
       '<button class="btn ghost sm" data-act="add">＋ إضافة</button></div>' +
+      '<div class="row"><div class="lab"><div class="n">اقترح فكرة</div><div class="d">' +
+        ((lib.ideas || []).length ? ('في ' + lib.ideas.length + ' اقتراح مستني الإرسال') : 'ابعت اقتراحك لصاحب التطبيق') +
+        '</div></div><button class="btn gold sm" data-act="idea">اقترح</button></div>' +
       '<div class="row"><div class="lab"><div class="n">المفضلة</div><div class="d">' + (lib.favorites || []).length + ' عنصر محفوظ</div></div>' +
       '<button class="btn ghost sm" data-act="back">عرض</button></div>' +
       '<div class="row"><div class="lab"><div class="n">المصادر</div><div class="d">' + (lib.sources || []).length + ' مصدر مضافة</div></div>' +
@@ -362,6 +366,7 @@
         if (a === 'addsrc') { return sourceDialog(null); }
         if (a === 'delsrc') { return delSource(id); }
         if (a === 'gotosrc') { return setTab('sites'); }
+        if (a === 'idea') { return ideaDialog(); }
         if (a === 'fav') {
           var sr = seriesById(id);
           return toggleFav('series', id, sr ? sr.title : '', '');
@@ -409,6 +414,50 @@
     else window.open(u, '_blank');
   }
   function saveSettings() { call('saveSettings', JSON.stringify(lib.settings)); }
+  var SUGGEST_URL = 'https://seemoova-source.github.io/rawnaq-anime/suggest.html';
+  function ideaDialog() {
+    var pending = (lib.ideas || []).length;
+    dialog('<h3>اقترح فكرة</h3>' +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 6px">فكرتك بتوصل لصاحب التطبيق مع اسم التطبيق.</p>' +
+      (pending ? '<p style="color:var(--gold2);font-size:12px;margin:0 0 8px">عندك ' + pending + ' اقتراح مستني الإرسال. لو النت رجع، اضغط «إرسال المعلّق».</p>' : '') +
+      '<input id="iN" placeholder="اسمك (اختياري)">' +
+      '<textarea id="iT" placeholder="اكتب فكرتك..." style="margin-top:8px;min-height:110px;width:100%;padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);color:var(--text);font-family:inherit;font-size:14px;resize:vertical"></textarea>' +
+      '<div class="foot"><button class="btn gold sm" data-x="ideasend">إرسال</button>' +
+      (pending ? '<button class="btn ghost sm" data-x="ideapending">إرسال المعلّق (' + pending + ')</button>' : '') +
+      '<button class="btn ghost sm" data-x="close">إلغاء</button></div>');
+  }
+
+  function ideaSendNow(name, text) {
+    var url = SUGGEST_URL + '?app=' + encodeURIComponent('رونق الأنمي') +
+      '&name=' + encodeURIComponent(name || '') + '&idea=' + encodeURIComponent(text) + '&auto=1';
+    if (has('openSite')) call('openSite', url, 'اقترح فكرة');
+    else window.open(url, '_blank');
+  }
+
+  function ideaSubmit() {
+    var name = (el('iN').value || '').trim();
+    var text = (el('iT').value || '').trim();
+    if (text.length < 3) { toast('اكتب الفكرة الأول'); return; }
+    if (has('queueIdea')) call('queueIdea', name, text);
+    closeDialog();
+    var online = (typeof navigator.onLine === 'undefined') ? true : navigator.onLine;
+    if (online) {
+      ideaSendNow(name, text);
+      toast('هتفتح صفحة الإرسال، دوس إرسال وهتوصل');
+    } else {
+      toast('اتحفظت. هتتبعت لما النت يرجع');
+      render();
+    }
+  }
+
+  function ideaSendPending() {
+    var list = lib.ideas || [];
+    if (!list.length) return;
+    closeDialog();
+    ideaSendNow(list[0].name || '', list[0].text || '');
+    toast('بتبعت الاقتراحات المعلّقة');
+  }
+
   function persistFavorites() { if (has('setFavorites')) call('setFavorites', JSON.stringify(lib.favorites || [])); }
   function isFav(kind, ref) {
     return (lib.favorites || []).some(function (f) { return f.kind === kind && f.ref === ref; });
@@ -498,6 +547,8 @@
       if (json) norm(json); closeDialog(); route = { name: 'library', id: null }; render(); toast('اتحذف من المكتبة');
       return;
     }
+    if (x === 'ideasend') { ideaSubmit(); return; }
+    if (x === 'ideapending') { ideaSendPending(); return; }
     if (x === 'srcdel') {
       var did = ev.target.getAttribute('data-id');
       lib.sources = (lib.sources || []).filter(function (y) { return y.id !== did; });

@@ -11,7 +11,7 @@ cd "$HOME/anime/android"
 
 rm -rf build && mkdir -p build/flat build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/flat/
-"$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" --manifest AndroidManifest.xml $(find build/flat -name "*.flat") --java build/gen -A assets --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.3.1
+"$BT/aapt2" link -o build/base.apk -I "$PLAT/android.jar" --manifest AndroidManifest.xml $(find build/flat -name "*.flat") --java build/gen -A assets --min-sdk-version 24 --target-sdk-version 34 --version-code 5 --version-name 1.4
 
 javac -encoding UTF-8 -source 1.8 -target 1.8 -nowarn -Xlint:-options -bootclasspath "$PLAT/android.jar" -d build/classes $(find src build/gen -name '*.java')
 
@@ -28,8 +28,8 @@ if [ ! -f "$KEY" ]; then
   keytool -genkeypair -keystore "$KEY" -alias rawnaq -keyalg RSA -keysize 2048 -validity 12000 -storepass rawnaq2026 -keypass rawnaq2026 -dname "CN=Rawnaq Anime, O=Seemoova, C=EG" >/dev/null 2>&1
 fi
 
-"$BT/apksigner" sign --ks "$KEY" --ks-pass pass:rawnaq2026 --key-pass pass:rawnaq2026 --v1-signing-enabled true --v2-signing-enabled true --out "$OUT/RawnaqAnime-v1.3.1.apk" app-aligned.apk
+"$BT/apksigner" sign --ks "$KEY" --ks-pass pass:rawnaq2026 --key-pass pass:rawnaq2026 --v1-signing-enabled true --v2-signing-enabled true --out "$OUT/RawnaqAnime-v1.4.apk" app-aligned.apk
 
-"$BT/apksigner" verify --print-certs "$OUT/RawnaqAnime-v1.3.1.apk" | head -4
-"$BT/aapt2" dump badging "$OUT/RawnaqAnime-v1.3.1.apk" | head -6
-ls -lh "$OUT/RawnaqAnime-v1.3.1.apk"
+"$BT/apksigner" verify --print-certs "$OUT/RawnaqAnime-v1.4.apk" | head -4
+"$BT/aapt2" dump badging "$OUT/RawnaqAnime-v1.4.apk" | head -6
+ls -lh "$OUT/RawnaqAnime-v1.4.apk"
