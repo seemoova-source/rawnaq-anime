@@ -34,7 +34,7 @@ public class Ideas {
 
     static String version(Context c) {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; }
-        catch (Exception e) { return "1.5"; }
+        catch (Exception e) { return "1.5.1"; }
     }
 
     static JSONObject payload(Context c, String name, String text) {

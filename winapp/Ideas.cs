@@ -25,8 +25,8 @@ namespace RawnaqAnime
         {
             get
             {
-                try { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(2); }
-                catch { return "1.5"; }
+                try { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3); }
+                catch { return "1.5.1"; }
             }
         }
 
