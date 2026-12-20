@@ -2,6 +2,8 @@
 export JAVA_HOME=$HOME/jdk-17.0.21.1+2
 export PATH=$JAVA_HOME/bin:$PATH
 set -e
+: "${RAWNQ_STOREPASS:?Error: set RAWNQ_STOREPASS to the Android signing keystore password before building}"
+export RAWNQ_STOREPASS
 SDK="$HOME/sdk"
 BT="$SDK/android-14"
 PLAT="$SDK/android-35"
@@ -25,10 +27,10 @@ cd dex && zip -q ../app.apk classes.dex && cd ..
 
 if [ ! -f "$KEY" ]; then
   mkdir -p "$(dirname "$KEY")"
-  keytool -genkeypair -keystore "$KEY" -alias rawnaq -keyalg RSA -keysize 2048 -validity 12000 -storepass rawnaq2026 -keypass rawnaq2026 -dname "CN=Rawnaq Anime, O=Seemoova, C=EG" >/dev/null 2>&1
+  keytool -genkeypair -keystore "$KEY" -alias rawnaq -keyalg RSA -keysize 2048 -validity 12000 -storepass:env RAWNQ_STOREPASS -keypass:env RAWNQ_STOREPASS -dname "CN=Rawnaq Anime, O=Seemoova, C=EG" >/dev/null 2>&1
 fi
 
-"$BT/apksigner" sign --ks "$KEY" --ks-pass pass:rawnaq2026 --key-pass pass:rawnaq2026 --v1-signing-enabled true --v2-signing-enabled true --out "$OUT/RawnaqAnime-v1.5.1.apk" app-aligned.apk
+"$BT/apksigner" sign --ks "$KEY" --ks-pass env:RAWNQ_STOREPASS --key-pass env:RAWNQ_STOREPASS --v1-signing-enabled true --v2-signing-enabled true --out "$OUT/RawnaqAnime-v1.5.1.apk" app-aligned.apk
 
 "$BT/apksigner" verify --print-certs "$OUT/RawnaqAnime-v1.5.1.apk" | head -4
 "$BT/aapt2" dump badging "$OUT/RawnaqAnime-v1.5.1.apk" | head -6
